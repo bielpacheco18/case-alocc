@@ -205,7 +205,7 @@ legend { font-weight: 550; padding: 0; margin-bottom: 6px; }
 .falta .primario { width: 100%; justify-content: center; padding: 11px; }
 
 /* ---------- meus pedidos ---------- */
-.pedidos { display: grid; gap: 14px; }
+.pedidos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .pedido { display: flex; gap: 20px; align-items: flex-start; background: var(--folha); border: 1px solid var(--linha); border-radius: 16px; padding: 18px; }
 .pedido .corpo { flex: 1; min-width: 0; }
 .pedido h2 { margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -216,7 +216,8 @@ legend { font-weight: 550; padding: 0; margin-bottom: 6px; }
 .etapas li.atual { color: var(--tinta); font-weight: 650; }
 .nota { font-size: 14px; background: var(--papel); padding: 9px 12px; border-radius: 8px; }
 .pendencia { background: #fff7e0; border-radius: 10px; padding: 14px; margin: 12px 0; display: grid; gap: 10px; justify-items: start; }
-.arquivo { font-size: 14px; }
+.arquivo { font-size: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 100%; }
+.arquivo input { max-width: 100%; min-width: 0; }
 .historico { list-style: none; padding: 0; font-size: 14px; }
 .historico li { display: flex; gap: 12px; padding: 4px 0; }
 .historico time { color: var(--suave); font-variant-numeric: tabular-nums; flex: none; }
@@ -233,9 +234,12 @@ legend { font-weight: 550; padding: 0; margin-bottom: 6px; }
 @media (max-width: 900px) {
   .app { grid-template-columns: minmax(0, 1fr); }
   .lateral { min-width: 0; position: static; height: auto; gap: 14px; padding: 16px; }
-  .lateral nav { grid-auto-flow: column; justify-content: start; overflow-x: auto; min-width: 0; }
-  .lateral nav a { white-space: nowrap; }
-  .modo { margin: 0; }
+  .lateral { gap: 12px; padding: 14px 16px; }
+  .lateral nav { grid-template-columns: repeat(3, 1fr); min-width: 0; }
+  .lateral nav a { position: relative; flex-direction: column; gap: 2px; padding: 8px 4px; text-align: center; font-size: 12.5px; line-height: 1.25; }
+  .contagem { position: absolute; top: 2px; right: 8px; margin: 0; }
+  .perfil { margin-top: 0; }
+  .modo { margin: -4px 0 0; }
   main { padding: 24px 16px 64px; }
   h1 { font-size: 26px; }
   .contadores { grid-template-columns: repeat(2, 1fr); }
@@ -249,8 +253,8 @@ legend { font-weight: 550; padding: 0; margin-bottom: 6px; }
   .formulario { grid-template-columns: 1fr; }
   .formulario form { padding: 4px 16px 16px; }
   .falta { position: static; }
-  .pedido { flex-direction: column; }
-  .detalhe { padding: 20px 18px 40px; }
+  .pedido { flex-direction: column; align-items: stretch; }
+  .detalhe { width: 100%; max-width: 100%; padding: 20px 18px 40px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
