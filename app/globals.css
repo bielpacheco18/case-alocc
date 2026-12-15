@@ -50,6 +50,10 @@ input[type=text], input[type=search], input[type=number], input[type=date], sele
 }
 input:focus, select:focus, textarea:focus { border-color: var(--acao); outline: 3px solid var(--acao-clara); }
 textarea { resize: vertical; }
+input, select, textarea { min-width: 0; max-width: 100%; }
+input[type=file] { width: 100%; font-size: 14px; }
+input[type=date] { -webkit-appearance: none; appearance: none; min-height: 42px; }
+.campo small { min-width: 0; overflow-wrap: anywhere; }
 
 /* ---------- estrutura ---------- */
 .app { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100dvh; }
@@ -267,7 +271,7 @@ button.perigo { background: var(--vencida); border-color: var(--vencida); color:
   .peso { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 8px; }
   .carimbo { width: 96px; }
   .parada .pos { display: none; }
-  .formulario { grid-template-columns: 1fr; }
+  .formulario { grid-template-columns: minmax(0, 1fr); }
   .formulario form { padding: 4px 16px 16px; }
   .falta { position: static; }
   .pedido { flex-direction: column; align-items: stretch; }
