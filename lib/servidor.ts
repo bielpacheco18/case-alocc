@@ -64,3 +64,17 @@ export async function semear(lista: Demanda[]) {
 export async function limpar() {
   await rest('demandas?id=not.is.null', { method: 'DELETE' });
 }
+
+/** Texto para a tela: diz o que provavelmente está errado, sem revelar chave nem URL. */
+export function descreverFalha(e: unknown): string {
+  const base = 'Não foi possível falar com o banco de dados';
+  if (e instanceof ErroBanco) {
+    const dica: Record<number, string> = {
+      401: 'a chave não foi aceita; use a secret key do projeto',
+      403: 'a chave não tem permissão; use a secret key, não a publishable',
+      404: 'a tabela demandas não existe; rode o schema.sql no SQL Editor',
+    };
+    return `${base} (Supabase respondeu ${e.status}${dica[e.status] ? ': ' + dica[e.status] : ''})`;
+  }
+  return `${base} (sem conexão; confira se SUPABASE_URL é https://SEU-PROJETO.supabase.co, sem barra no final)`;
+}

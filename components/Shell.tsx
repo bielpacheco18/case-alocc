@@ -46,7 +46,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <main id="conteudo">
         {erro ? (
-          <div className="vazio"><h1>Não foi possível carregar a fila</h1><p>{erro}. Confira as variáveis de ambiente e o schema.sql.</p></div>
+          <div className="vazio"><h1>Não foi possível carregar a fila</h1><p>{erro}. Confira SUPABASE_URL, SUPABASE_SECRET_KEY e o schema.sql.</p></div>
         ) : pronto ? children : (
           <div className="carregando" aria-busy="true"><span /><span /><span /></div>
         )}

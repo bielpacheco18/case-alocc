@@ -6,7 +6,7 @@ import * as banco from '@/lib/servidor';
 const semBanco = () => Response.json({ modo: 'local' }, { status: 501 });
 const falha = (e: unknown) => {
   console.error(e);
-  return Response.json({ erro: 'Não foi possível falar com o banco de dados.' }, { status: 502 });
+  return Response.json({ erro: banco.descreverFalha(e) }, { status: 502 });
 };
 
 /** Lista a fila. Na primeira vez, com o banco vazio, grava os exemplos. Sem banco, avisa o navegador para usar o modo local. */

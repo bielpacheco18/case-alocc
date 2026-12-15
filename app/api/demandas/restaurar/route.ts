@@ -16,6 +16,6 @@ export async function POST() {
     return Response.json({ ok: true });
   } catch (e) {
     console.error(e);
-    return Response.json({ erro: 'Não foi possível falar com o banco de dados.' }, { status: 502 });
+    return Response.json({ erro: banco.descreverFalha(e) }, { status: 502 });
   }
 }
