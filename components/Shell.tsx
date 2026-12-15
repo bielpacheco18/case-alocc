@@ -41,7 +41,7 @@ export function Shell({ children }: { children: ReactNode }) {
             {PESSOAS.map((p) => <option key={p.nome} value={p.nome}>{p.nome} ({p.area})</option>)}
           </select>
         </label>
-        <p className="modo">{modo === 'remoto' ? 'Fila compartilhada (Supabase)' : 'Dados guardados só neste navegador'}</p>
+        <p className="modo">{!pronto ? '\u00a0' : modo === 'remoto' ? 'Fila compartilhada (Supabase)' : 'Dados guardados só neste navegador'}</p>
       </aside>
 
       <main id="conteudo">
