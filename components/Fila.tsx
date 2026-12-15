@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { faixa, NIVEIS, ordenarFila, porQueNaFrente, pontuar, TIPOS, type Demanda, type Faixa } from '@/lib/regras';
+import { combina, diasAguardando, encerrada, faixa, NIVEIS, ordenarFila, porQueNaFrente, pontuar, TIPOS, type Demanda, type Faixa, type TipoId } from '@/lib/regras';
 import { useFila } from './FilaProvider';
 import { Detalhe } from './Detalhe';
 import { Carimbo, Composicao, diaDe, ICONES, Nivel, tituloDe } from './ui';
@@ -9,9 +9,12 @@ import { Carimbo, Composicao, diaDe, ICONES, Nivel, tituloDe } from './ui';
 type Filtro = 'todas' | Faixa;
 
 export function Fila() {
-  const { hoje, demandas, ehJuridico, trocarPessoa } = useFila();
+  const { hoje, demandas, ehJuridico, trocarPessoa, restaurar, avisar, modo } = useFila();
   const [filtro, setFiltro] = useState<Filtro>('todas');
   const [aberta, setAberta] = useState<string | null>(null);
+  const [busca, setBusca] = useState('');
+  const [tipo, setTipo] = useState<TipoId | ''>('');
+  const [confirmaRestaurar, setConfirmaRestaurar] = useState(false);
 
   const fila = useMemo(() => ordenarFila(demandas, hoje), [demandas, hoje]);
 
@@ -26,21 +29,23 @@ export function Fila() {
   }
 
   // Os contadores incluem o que aguarda o solicitante: o prazo continua correndo.
-  const abertas = demandas.filter((d) => d.status !== 'concluida');
+  const abertas = demandas.filter((d) => !encerrada(d));
   const conta = (f: Faixa) => abertas.filter((d) => faixa(d.prazoConsiderado, hoje) === f).length;
   const contadores: [Filtro, string, number][] = [
     ['todas', 'Abertas', abertas.length], ['vencida', 'Vencidas', conta('vencida')],
     ['hoje', 'Vencem hoje', conta('hoje')], ['semana', 'Até domingo', conta('semana')],
   ];
-  const passa = (d: Demanda) => filtro === 'todas' || faixa(d.prazoConsiderado, hoje) === filtro;
+  const filtrando = filtro !== 'todas' || busca.trim() !== '' || tipo !== '';
+  const passa = (d: Demanda) => (filtro === 'todas' || faixa(d.prazoConsiderado, hoje) === filtro) && (!tipo || d.tipo === tipo) && combina(d, busca);
   const visiveis = fila.map((d, i) => [d, i + 1] as const).filter(([d]) => passa(d));
   const pendentes = demandas.filter((d) => d.status === 'aguardando' && passa(d));
-  const ajustes = demandas.filter((d) => d.ajuste && d.status !== 'concluida').sort((a, b) => b.ajuste!.em.localeCompare(a.ajuste!.em));
+  const ajustes = demandas.filter((d) => d.ajuste && !encerrada(d)).sort((a, b) => b.ajuste!.em.localeCompare(a.ajuste!.em));
   const primeira = fila[0];
 
   const linha = (d: Demanda, pos?: number) => {
     const p = pontuar(d, hoje);
     const Icone = ICONES[d.tipo];
+    const espera = diasAguardando(d, hoje);
     return (
       <li key={d.id}>
         <button type="button" className="linha" onClick={() => setAberta(d.id)} data-id={d.id}>
@@ -50,6 +55,7 @@ export function Fila() {
             <strong>{tituloDe(d)}</strong>
             <span><Icone size={14} aria-hidden="true" /> {TIPOS[d.tipo].nome}, por {d.solicitante} ({d.area})
               {d.status === 'analise' && <>. Em análise com {d.responsavel}</>}</span>
+            {espera !== null && <span className={espera >= 3 ? 'espera longa' : 'espera'}>{espera === 0 ? 'Pergunta enviada hoje' : `Sem resposta há ${espera} ${espera === 1 ? 'dia útil' : 'dias úteis'}`}{espera >= 3 && '. O prazo continua correndo'}</span>}
             {d.ajuste && <span className="ajuste">Ajustada por {d.ajuste.autor}: {d.ajuste.motivo}</span>}
             {d.prazoPedido !== d.prazoConsiderado && <span>Pediu para {dataCurta(d.prazoPedido)}, sem fato externo</span>}
           </span>
@@ -70,7 +76,18 @@ export function Fila() {
         ))}
       </div>
 
-      {primeira && filtro === 'todas' && (
+      <div className="busca" role="search">
+        <label className="oculto" htmlFor="busca">Buscar na fila</label>
+        <input id="busca" type="search" placeholder="Buscar por número, nome, solicitante ou área" value={busca} onChange={(e) => setBusca(e.target.value)} />
+        <label className="oculto" htmlFor="tipo-f">Filtrar por tipo</label>
+        <select id="tipo-f" value={tipo} onChange={(e) => setTipo(e.target.value as TipoId | '')}>
+          <option value="">Todos os tipos</option>
+          {(Object.keys(TIPOS) as TipoId[]).map((t) => <option key={t} value={t}>{TIPOS[t].nome}</option>)}
+        </select>
+        {filtrando && <button type="button" onClick={() => { setFiltro('todas'); setBusca(''); setTipo(''); }}>Limpar filtros</button>}
+      </div>
+
+      {primeira && !filtrando && (
         <section className="agora" aria-labelledby="agora-titulo">
           <Carimbo d={primeira} hoje={hoje} grande />
           <div className="agora-texto">
@@ -86,7 +103,7 @@ export function Fila() {
 
       {visiveis.length
         ? <ul className="lista">{visiveis.map(([d, pos]) => linha(d, pos))}</ul>
-        : <p className="vazio-curto">Nada na fila com este filtro.</p>}
+        : <p className="vazio-curto">Nada na fila com estes filtros.</p>}
 
       {pendentes.length > 0 && (
         <>
@@ -117,6 +134,21 @@ export function Fila() {
           ))}</ul>
         </details>
       )}
+
+      <div className="rodape-demo">
+        {!confirmaRestaurar
+          ? <button type="button" className="discreto" onClick={() => setConfirmaRestaurar(true)}>Restaurar dados de exemplo</button>
+          : (
+            <div className="confirma" role="group" aria-label="Confirmar restauração">
+              <span>{modo === 'remoto' ? 'Apaga todos os pedidos da fila compartilhada e volta aos exemplos.' : 'Apaga os pedidos guardados neste navegador e volta aos exemplos.'}</span>
+              <button type="button" className="perigo" onClick={async () => {
+                try { await restaurar(); avisar('Dados de exemplo restaurados.'); } catch (e) { avisar((e as Error).message); }
+                setConfirmaRestaurar(false);
+              }}>Sim, restaurar</button>
+              <button type="button" onClick={() => setConfirmaRestaurar(false)}>Voltar</button>
+            </div>
+          )}
+      </div>
 
       <Detalhe id={aberta} fechar={() => setAberta(null)} />
     </>

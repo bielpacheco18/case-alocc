@@ -1,7 +1,7 @@
 'use client';
 
 import { FileText, Handshake, Landmark, Lock, CircleHelp, type LucideIcon } from 'lucide-react';
-import { faixa, hojeLocal, NIVEIS, textoPrazo, TIPOS, type Demanda, type Pontos, type TipoId } from '@/lib/regras';
+import { encerrada, faixa, hojeLocal, NIVEIS, textoPrazo, TIPOS, type Demanda, type Pontos, type TipoId } from '@/lib/regras';
 
 export const ICONES: Record<TipoId, LucideIcon> = {
   fornecedor: FileText, cliente: Handshake, notificacao: Landmark, nda: Lock, consulta: CircleHelp,
@@ -15,12 +15,12 @@ export const tituloDe = (d: Demanda) => TIPOS[d.tipo].titulo(d.dados);
 
 /** O carimbo de prazo: a peça que se lê antes de qualquer texto. */
 export function Carimbo({ d, hoje, grande }: { d: Demanda; hoje: string; grande?: boolean }) {
-  const fechada = d.status === 'concluida';
+  const fechada = encerrada(d);
   const f = fechada ? 'fechada' : faixa(d.prazoConsiderado, hoje);
   return (
     <div className={`carimbo ${f}${grande ? ' grande' : ''}`}>
       <strong>{curta(d.prazoConsiderado)}</strong>
-      <span>{fechada ? 'concluída' : textoPrazo(d.prazoConsiderado, hoje)}</span>
+      <span>{fechada ? (d.status === 'cancelada' ? 'cancelada' : 'concluída') : textoPrazo(d.prazoConsiderado, hoje)}</span>
     </div>
   );
 }
@@ -55,6 +55,7 @@ export function Historico({ d }: { d: Demanda }) {
 }
 
 export function Etapas({ d }: { d: Demanda }) {
+  if (d.status === 'cancelada') return <p className="meta">Pedido cancelado. Saiu da fila do Jurídico.</p>;
   const atual = d.status === 'concluida' ? 2 : d.status === 'nova' ? 0 : 1;
   const nomes = ['Na fila', d.status === 'aguardando' ? 'Aguardando você' : 'Em análise', 'Concluída'];
   return (

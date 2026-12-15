@@ -59,3 +59,8 @@ export async function semear(lista: Demanda[]) {
     body: JSON.stringify(lista.map((d) => ({ id: d.id, data: d }))),
   });
 }
+
+/** Apaga tudo. Só usado pelo botão de restaurar exemplos, e só quando PERMITIR_RESTAURAR=true. */
+export async function limpar() {
+  await rest('demandas?id=not.is.null', { method: 'DELETE' });
+}

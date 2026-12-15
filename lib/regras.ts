@@ -1,7 +1,7 @@
 /* Regras de negócio da Fila do Jurídico. Sem React e sem rede: roda no navegador, no servidor e nos testes. */
 
 export type TipoId = 'fornecedor' | 'cliente' | 'notificacao' | 'nda' | 'consulta';
-export type StatusId = 'nova' | 'analise' | 'aguardando' | 'concluida';
+export type StatusId = 'nova' | 'analise' | 'aguardando' | 'concluida' | 'cancelada';
 export type MotivoId = 'vencimento' | 'judicial' | 'assinatura' | 'preferencia';
 export type Resposta = 'sim' | 'nao';
 export type Faixa = 'vencida' | 'hoje' | 'semana' | 'depois';
@@ -171,7 +171,7 @@ export const MOTIVOS: Record<MotivoId, { rotulo: string; conta: boolean }> = {
 const ehMotivo = (m: unknown): m is MotivoId => typeof m === 'string' && Object.hasOwn(MOTIVOS, m);
 
 export const STATUS: Record<StatusId, string> = {
-  nova: 'Na fila', analise: 'Em análise', aguardando: 'Aguardando solicitante', concluida: 'Concluída',
+  nova: 'Na fila', analise: 'Em análise', aguardando: 'Aguardando solicitante', concluida: 'Concluída', cancelada: 'Cancelada',
 };
 
 export const NIVEIS: Record<number, string> = { 5: 'Fazer primeiro', 4: 'Crítica', 3: 'Alta', 2: 'Normal', 1: 'Baixa' };
@@ -410,4 +410,27 @@ export function paraRascunho(d: Pick<Demanda, 'tipo' | 'dados' | 'checklist' | '
     anexos: Object.fromEntries((d.anexos ?? []).map((a) => [a.campo, a])),
     prazo: d.prazoPedido, motivo: d.motivo ?? '', justificativa: d.justificativa ?? '',
   };
+}
+
+
+// ---------- Fim de vida, espera e busca ----------
+/** Concluída ou cancelada: sai da fila e deixa de contar prazo. */
+export const encerrada = (d: Pick<Demanda, 'status'>) => d.status === 'concluida' || d.status === 'cancelada';
+
+/** Dias úteis desde a última pergunta ao solicitante. Nulo se a demanda não está aguardando resposta. */
+export function diasAguardando(d: Demanda, hoje: string): number | null {
+  if (d.status !== 'aguardando') return null;
+  const ev = [...d.historico].reverse().find((e) => e.texto.startsWith('Pergunta ao solicitante'));
+  if (!ev) return null;
+  return Math.max(0, diasUteis(hojeLocal(new Date(ev.em)), hoje));
+}
+
+const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/** Busca por número, título, solicitante, área ou nome do tipo. Termo vazio aceita tudo. */
+export function combina(d: Demanda, termo: string): boolean {
+  const t = semAcento(termo.trim());
+  if (!t) return true;
+  const palheiro = semAcento([d.id, TIPOS[d.tipo].titulo(d.dados), d.solicitante, d.area, TIPOS[d.tipo].nome].join(' '));
+  return t.split(/\s+/).every((parte) => palheiro.includes(parte));
 }

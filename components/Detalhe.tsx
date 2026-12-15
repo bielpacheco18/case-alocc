@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
-import { MOTIVOS, NIVEIS, pontuar, STATUS, textoPrazo, TIPOS, type Demanda, type StatusId } from '@/lib/regras';
+import { encerrada as fechada, MOTIVOS, NIVEIS, pontuar, STATUS, textoPrazo, TIPOS, type Demanda, type StatusId } from '@/lib/regras';
 import { useFila } from './FilaProvider';
 import { Composicao, dataBR, diaDe, Historico, Nivel, tituloDe } from './ui';
 
@@ -35,7 +35,7 @@ function Conteudo({ d }: { d: Demanda }) {
   const [enviando, setEnviando] = useState(false);
   const t = TIPOS[d.tipo];
   const p = pontuar(d, hoje);
-  const encerrada = d.status === 'concluida';
+  const encerrada = fechada(d);
 
   async function mudar(fn: (x: Demanda) => void, texto: string, msg: string) {
     setEnviando(true);

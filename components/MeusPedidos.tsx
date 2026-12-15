@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { NIVEIS, ordenarFila, TIPOS, type Demanda } from '@/lib/regras';
+import { encerrada, NIVEIS, ordenarFila, TIPOS, type Demanda } from '@/lib/regras';
 import { useFila } from './FilaProvider';
 import { Carimbo, dataBR, Etapas, Historico, lerArquivo, tituloDe } from './ui';
 
@@ -26,7 +26,7 @@ function Lista() {
   const [vistosAoAbrir] = useState(vistos);
   const meus = useMemo(() => demandas
     .filter((d) => d.solicitante === eu.nome)
-    .sort((a, b) => Number(a.status === 'concluida') - Number(b.status === 'concluida') || b.id.localeCompare(a.id)),
+    .sort((a, b) => Number(encerrada(a)) - Number(encerrada(b)) || b.id.localeCompare(a.id)),
   [demandas, eu.nome]);
   const fila = useMemo(() => ordenarFila(demandas, hoje), [demandas, hoje]);
 
@@ -64,6 +64,7 @@ function Lista() {
                   <p className="nota ajuste">{d.ajuste.autor} mudou a prioridade para &quot;{NIVEIS[d.ajuste.nivel]}&quot;: {d.ajuste.motivo}</p>
                 )}
                 {d.status === 'aguardando' && <Responder d={d} />}
+                {!encerrada(d) && <Cancelar d={d} />}
                 <details><summary>Histórico</summary><Historico d={d} /></details>
               </div>
             </article>
@@ -106,6 +107,36 @@ function Responder({ d }: { d: Demanda }) {
       <textarea id={`r-${d.id}`} rows={2} value={texto} onChange={(e) => setTexto(e.target.value)} />
       <label className="arquivo">Anexo (opcional) <input type="file" onChange={(e) => setArquivo(e.target.files?.[0])} /></label>
       <button type="button" className="primario" disabled={enviando} onClick={enviar}>{enviando ? 'Enviando…' : 'Enviar resposta'}</button>
+    </div>
+  );
+}
+
+function Cancelar({ d }: { d: Demanda }) {
+  const { eu, alterar, avisar } = useFila();
+  const [confirmando, setConfirmando] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+
+  async function cancelar() {
+    setEnviando(true);
+    try {
+      await alterar(d.id, (x) => {
+        x.status = 'cancelada';
+        x.historico.push({ em: new Date().toISOString(), autor: eu.nome, texto: 'Pedido cancelado pelo solicitante.' });
+        return x;
+      });
+      avisar('Pedido cancelado.');
+    } catch (e) {
+      avisar((e as Error).message);
+      setEnviando(false);
+    }
+  }
+
+  if (!confirmando) return <button type="button" className="discreto" onClick={() => setConfirmando(true)}>Cancelar este pedido</button>;
+  return (
+    <div className="confirma" role="group" aria-label="Confirmar cancelamento">
+      <span>O pedido sai da fila do Jurídico. Para retomar, será preciso abrir outro.</span>
+      <button type="button" className="perigo" disabled={enviando} onClick={cancelar}>{enviando ? 'Cancelando…' : 'Sim, cancelar'}</button>
+      <button type="button" disabled={enviando} onClick={() => setConfirmando(false)}>Voltar</button>
     </div>
   );
 }

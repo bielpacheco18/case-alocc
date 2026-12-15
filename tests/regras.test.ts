@@ -108,3 +108,25 @@ test('servidor recalcula o prazo considerado e não aceita opção fora da lista
   assert.equal(d.prazoConsiderado, R.prazoMinimo('nda', HOJE));
   assert.equal(R.pendencias({ ...r, dados: { ...r.dados, formato: 'qualquer' } }, HOJE).length, 1);
 });
+
+test('cancelada e concluída saem da fila', () => {
+  const lista = [dem({ id: 'a' }), dem({ id: 'b', status: 'cancelada' }), dem({ id: 'c', status: 'concluida' })];
+  assert.deepEqual(R.ordenarFila(lista, HOJE).map((d) => d.id), ['a']);
+  assert.equal(R.encerrada(lista[1]), true);
+  assert.equal(R.encerrada(lista[0]), false);
+});
+
+test('conta há quantos dias úteis o solicitante não responde', () => {
+  const pergunta = { em: '2026-12-09T15:00:00Z', autor: 'Ana', texto: 'Pergunta ao solicitante: falta o anexo' };
+  assert.equal(R.diasAguardando(dem({ status: 'aguardando', historico: [pergunta] }), HOJE), 3); // quarta até segunda
+  assert.equal(R.diasAguardando(dem({ status: 'analise', historico: [pergunta] }), HOJE), null);
+});
+
+test('busca ignora acento e caixa e exige todas as palavras', () => {
+  const d = dem({ id: 'JUR-0007', tipo: 'fornecedor', solicitante: 'Beatriz Nunes', area: 'Financeiro', dados: { razao: 'Nuvem Serviços Ltda.' } });
+  assert.equal(R.combina(d, 'servicos nuvem'), true);
+  assert.equal(R.combina(d, 'jur-0007'), true);
+  assert.equal(R.combina(d, 'financeiro contrato'), true); // "contrato" está no nome do tipo
+  assert.equal(R.combina(d, 'rh'), false);
+  assert.equal(R.combina(d, '  '), true);
+});

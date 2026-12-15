@@ -37,6 +37,13 @@ considerado: não adianta burlar o formulário no navegador.
 
 Importe o repositório (ou `npx vercel --prod`). Sem variáveis, sobe no modo local; com elas, no modo compartilhado.
 
+## Também faz
+
+- Busca na fila por número, nome, solicitante ou área, e filtro por tipo, somados aos contadores de prazo.
+- "Sem resposta há N dias úteis" nos pedidos que aguardam o solicitante, em vermelho a partir de 3 (o prazo continua correndo).
+- Cancelar o próprio pedido, com confirmação.
+- "Restaurar dados de exemplo" no rodapé da fila. Com Supabase só funciona se `PERMITIR_RESTAURAR=true`.
+
 ## Estrutura
 
 ```
@@ -119,7 +126,8 @@ prazos curtos por área e conversar com quem abusa.
 - Upload em storage. Anexos de até 700 KB ficam junto do registro; maiores, só o nome.
 - Notificação por Teams ou e-mail, integração com WhatsApp e painel de métricas.
 - Controle de edição simultânea: se duas pessoas alterarem a mesma demanda, vale a última.
-- Editar ou cancelar um pedido depois de enviado.
+- Editar um pedido depois de enviado. Quem pediu pode cancelar (sai da fila), ou responder à pergunta do Jurídico; mudar o conteúdo exige abrir outro pedido.
+- Reclassificar o tipo de uma demanda. O ajuste manual de nível cobre o caso e fica visível para todos.
 - IA classificando pedidos: a regra precisa ser previsível e explicável.
 
 ## Uso de IA

@@ -45,7 +45,7 @@ button:hover:not(:disabled) { border-color: var(--tinta); }
 .primario:hover:not(:disabled) { background: #0a525a; border-color: #0a525a; }
 button:disabled { opacity: .45; cursor: not-allowed; }
 button.link { background: none; border: 0; padding: 0; color: var(--acao); text-decoration: underline; text-align: left; font-weight: 450; display: inline; }
-input[type=text], input[type=number], input[type=date], select, textarea {
+input[type=text], input[type=search], input[type=number], input[type=date], select, textarea {
   width: 100%; background: var(--folha); border: 1px solid #c4ccd9; border-radius: 8px; padding: 9px 12px;
 }
 input:focus, select:focus, textarea:focus { border-color: var(--acao); outline: 3px solid var(--acao-clara); }
@@ -231,6 +231,20 @@ legend { font-weight: 550; padding: 0; margin-bottom: 6px; }
 .aviso.visivel { opacity: 1; transform: translate(-50%, 0); }
 
 /* ---------- telas pequenas ---------- */
+
+/* Busca, espera, cancelar e restaurar */
+.busca { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.busca input[type="search"] { flex: 1 1 260px; min-width: 0; }
+.busca select { flex: 0 1 260px; min-width: 0; }
+.quem > span.espera { color: var(--suave); }
+.quem > span.espera.longa { color: var(--vencida); font-weight: 600; }
+button.discreto { background: none; border: 0; padding: 6px 0; color: var(--suave); text-decoration: underline; text-underline-offset: 3px; font: inherit; font-size: 14px; cursor: pointer; }
+button.discreto:hover { color: var(--tinta); }
+.confirma { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; background: var(--papel); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+.confirma span { flex: 1 1 100%; }
+button.perigo { background: var(--vencida); border-color: var(--vencida); color: #fff; }
+.rodape-demo { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--linha); }
+
 @media (max-width: 900px) {
   .app { grid-template-columns: minmax(0, 1fr); }
   .lateral { min-width: 0; position: static; height: auto; gap: 14px; padding: 16px; }
@@ -244,7 +258,7 @@ legend { font-weight: 550; padding: 0; margin-bottom: 6px; }
   h1 { font-size: 26px; }
   .contadores { grid-template-columns: repeat(2, 1fr); }
   .agora { grid-template-columns: 1fr; gap: 16px; }
-  .carimbo.grande { width: 100%; transform: none; }
+  .carimbo.grande { width: 100%; transform: none; animation: none; }
   .linha { grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 12px; }
   .pos { grid-column: 1 / -1; }
   .peso { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 8px; }

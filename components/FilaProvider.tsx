@@ -38,6 +38,7 @@ interface Contexto {
   trocarPessoa: (nome: string) => void;
   criar: (d: Omit<Demanda, 'id'>) => Promise<Demanda>;
   alterar: (id: string, mudar: (d: Demanda) => Demanda) => Promise<void>;
+  restaurar: () => Promise<void>;
   vistos: Record<string, number>;
   marcarVistos: (lista: Demanda[]) => void;
   aviso: string | null;
@@ -164,10 +165,23 @@ export function FilaProvider({ children }: { children: ReactNode }) {
     }
   }, [modo, carregar]);
 
+  const restaurar = useCallback(async () => {
+    if (modo === 'remoto') {
+      await pedir('/api/demandas/restaurar', { method: 'POST' });
+      setDemandas(await carregar());
+    } else {
+      const lista = gerarExemplos(hojeLocal());
+      if (!gravarLocal(CHAVE, lista)) throw new Error('O navegador não conseguiu guardar.');
+      setDemandas(lista);
+    }
+    setVistos({});
+    gravarLocal('fila-juridico:vistos:' + eu.nome, {});
+  }, [modo, carregar, eu.nome]);
+
   const valor = useMemo<Contexto>(() => ({
     pronto, erro, modo, hoje, demandas, eu, ehJuridico: eu.area === 'Jurídico', trocarPessoa,
-    criar, alterar, vistos, marcarVistos, aviso, avisar,
-  }), [pronto, erro, modo, hoje, demandas, eu, trocarPessoa, criar, alterar, vistos, marcarVistos, aviso, avisar]);
+    criar, alterar, restaurar, vistos, marcarVistos, aviso, avisar,
+  }), [pronto, erro, modo, hoje, demandas, eu, trocarPessoa, criar, alterar, restaurar, vistos, marcarVistos, aviso, avisar]);
 
   return <Ctx value={valor}>{children}</Ctx>;
 }
