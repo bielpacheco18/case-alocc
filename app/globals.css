@@ -247,6 +247,8 @@ button.perigo { background: var(--vencida); border-color: var(--vencida); color:
 .rodape-demo { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--linha); }
 
 @media (max-width: 900px) {
+  /* iPhone amplia a página ao tocar em campo com fonte menor que 16px */
+  input, select, textarea, .perfil select { font-size: 16px; }
   .app { grid-template-columns: minmax(0, 1fr); }
   .lateral { min-width: 0; position: static; height: auto; gap: 14px; padding: 16px; }
   .lateral { gap: 12px; padding: 14px 16px; }
